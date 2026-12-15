@@ -14,7 +14,7 @@ RUN npm install
 COPY . .
 
 # Copy the .env.sample file to .env.local
-COPY .env.sample .env
+COPY .env.sample .env.local
 
 # Expose port 5173 for the Node.js application
 EXPOSE 5173
