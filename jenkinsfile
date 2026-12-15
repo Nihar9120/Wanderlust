@@ -1,0 +1,63 @@
+Library('Shared') _
+pipeline {
+    agent {
+        label 'preeti'
+    }
+    stages {
+        stage('Git: Code Checkout') {
+            steps {
+                script {
+                    code_checkout("https://github.com/Nihar9120/Wanderlust.git","main")
+                }
+            }
+        }
+        stage('Trivy: Filesystem Scan') {
+            steps {
+                script {
+                    trivy_scan()
+                }
+            }
+        }
+        stage('OWASP: Dependency Check') {
+            steps {
+                script {
+                    owasp_dependency()
+                }
+            }
+        }
+        stage('SonarQube: Code Analysis') {
+            steps {
+                script {
+                    sonarqube_analysis("Sonar","wanderlust","wanderlust")
+                }
+            }
+        }
+        stage('SonarQube: Quality Gate') {
+            steps {
+                script {
+                    sonarqube_code_quality()
+                }
+            }
+        }
+        stage('Docker: Build Images') {
+            steps {
+                script {
+                    dir('backend') {
+                        docker_build("wanderlust-backend","latest","nihar9120")
+                    }
+                    dir('frontend') {
+                        docker_build("wanderlust-frontend","latest","nihar9120")
+                    }
+                }
+            }
+        }
+        stage('Docker: Push to Dockerhub') {
+            steps {
+                script {
+                    docker_push("nihar9120","wanderlust-backend","latest")
+                    docker_push("nihar9120","wanderlust-frontend","latest")
+                }
+            }
+        }
+    }
+}
